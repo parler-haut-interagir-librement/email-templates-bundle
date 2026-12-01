@@ -4,6 +4,27 @@ All notable changes to `phil/email-templates-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.0-alpha - 2026-12-01
+
+### Added
+
+- `SendTemplatedEmailHandler` handles a Mailer transport past the limit of its own `rate_limiter`: it throws a
+  `RecoverableMessageHandlingException` whose delay is the limiter's, also when Mailer's own handler of
+  `SendEmailMessage`, left unrouted, has wrapped it, for Messenger to send the email again once the limiter allows it.
+  See [Sending from a message](doc/rendering.md#sending-from-a-message).
+
+### Changed
+
+- `InMemoryTemplateStore` given no clock dates a publication by the global clock of `symfony/clock`, `Clock::get()`, in
+  UTC, which `ClockSensitiveTrait::mockTime()` freezes in a test. Requires `symfony/clock` 8.2.
+
+### Security
+
+- Requires `phil/content-bundle` 0.4, the minor version published on 2026-12-01: 0.3.0-alpha, which signed preview links
+  under the secret itself and accepted a vulnerable `twig/twig` until 0.3.1-alpha, is no longer accepted.
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added
