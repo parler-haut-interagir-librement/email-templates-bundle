@@ -1,8 +1,23 @@
 # Changelog
 
+[Français](CHANGELOG.fr.md)
+
 All notable changes to `phil/email-templates-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.2.1-alpha - 2026-12-08
+
+### Security
+
+- Requires `phil/markup` 0.3.2-alpha, which bounds the size of the tables it renders; earlier versions are no longer
+  accepted.
+- Requires `phil/content-bundle` 0.4.1-alpha, which no longer accepts the versions of `phil/markup` before its security
+  fix; earlier versions are no longer accepted.
+
+### Changed
+
+- Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 
 ## 0.2.0-alpha - 2026-12-01
 
