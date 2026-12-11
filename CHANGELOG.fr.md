@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d94c673cc007b583197e607d6fcf09db53652b20d546d741c2b74f454d85b42c -->
+<!-- phil-dev source-sha256=05cb42c1c82ab566d9474655aca046f779f35b15d7ed1ae55f63ba72c4cfef25 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,14 @@ Tous les changements notables de `phil/email-templates-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.2-alpha - 2026-12-11
 
-La prochaine version est la 0.2.1-alpha.
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-toolkit`, `symfony/ux-twig-component`), pour son durcissement des requêtes
+  auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
+
+## 0.2.1-alpha - 2026-12-08
 
 ### Sécurité
 
