@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05cb42c1c82ab566d9474655aca046f779f35b15d7ed1ae55f63ba72c4cfef25 -->
+<!-- phil-dev source-sha256=8100e25d55060fa295acd3190c34109b703bba6fade9d1f8b9aa99297cbe7070 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/email-templates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.3-alpha - 2026-12-16
+
+### Modifié
+
+- Exige `phil/markup` 0.4 et `phil/url` 0.2, les versions mineures publiées le 2026-12-15, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/audit-bundle` 0.3, la version mineure publiée le 2026-12-15, et aucune
+  plus ancienne.
+
+### Sécurité
+
+- Exige `symfony/mime` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/mime` `CVE-2026-149604` (élevé),
+  `CVE-2026-149605` (élevé), `CVE-2026-149606` (élevé), `CVE-2026-149607` et `CVE-2026-149608`.
+- Exige `phil/content-bundle` 0.4.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/markup` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.2-alpha - 2026-12-11
 
