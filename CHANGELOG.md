@@ -6,6 +6,27 @@ All notable changes to `phil/email-templates-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.4-alpha - 2026-12-18
+
+### Changed
+
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.2.
+
+### Security
+
+- Refuses `symfony/http-foundation`, `symfony/http-kernel`, `symfony/mailer`, `symfony/routing` and
+  `symfony/security-core` before 8.2.2 when installed: the package runs them when the application has them, and the
+  security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
+  The advisories fixed: `symfony/http-foundation` `CVE-2026-149603` (high), `CVE-2026-149628` (high), `CVE-2026-151726`
+  (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`, `CVE-2026-151222` and `CVE-2026-150267`;
+  `symfony/http-kernel` `CVE-2026-149617` (high), `CVE-2026-149618`, `CVE-2026-149623`, `CVE-2026-149630`,
+  `CVE-2026-149636`, `CVE-2026-149646`, `CVE-2026-150097` and `CVE-2026-151743`; `symfony/mailer` `CVE-2026-149610` and
+  `CVE-2026-151733`; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and `CVE-2026-149621`;
+  `symfony/security-core` `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
+- Requires `phil/markup` 0.5.0-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/content-bundle` 0.5.0-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.3-alpha - 2026-12-16
 
 ### Changed
