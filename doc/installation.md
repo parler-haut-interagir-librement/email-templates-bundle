@@ -12,7 +12,7 @@ register the bundle in `config/bundles.php`:
 Phil\EmailTemplatesBundle\PhilEmailTemplatesBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later, Symfony 8.2.2 or later and Twig 3.31 or later, with the `dom` and `mbstring`
+The package needs PHP 8.5 or later, Symfony 8.2.2 or later and Twig 3.32.1 or later, with the `dom` and `mbstring`
 extensions. FrameworkBundle gives it the `clock` service; TwigBundle renders the house layout, which the application
 then overrides as any template of a bundle.
 
@@ -122,12 +122,10 @@ The pages of the administration draw their parts with recipes of the PHIL UX kit
 Symfony UX Toolkit; nothing is rendered from `vendor/`:
 
 ```sh
-for recipe in alert badge button field input native-select table textarea; do
+for recipe in alert badge button field input select table textarea; do
     php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 
-A site on Tailwind installs the same recipes from the Shadcn kit of the Toolkit instead, with `label`, which its
-`Field:Label` calls, and Symfony UX Icons, which its select draws; the pages give the recipes only what both kits read
-the same way. They are found under the components subdirectory of the `ux_toolkit` configuration; in an environment
+The recipes are found under the components subdirectory of the `ux_toolkit` configuration; in an environment
 where the Toolkit is not enabled, as production often is, repeat it in `kit_subdirectory`.

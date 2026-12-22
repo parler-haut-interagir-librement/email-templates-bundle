@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93a219d2c6416a48cd3fcfd2a580550179057b75db169b38fb5397a3f9341be8 -->
+<!-- phil-dev source-sha256=97f60dad0b35b51d1dd4d14c491dd2ad159ffd3206beca5b0bddfad07fca60f0 -->
 # Administration et aperçu
 
 ## L'activer
@@ -70,7 +70,7 @@ ou envoyé depuis une autre origine, reçoit la réponse 400. Chaque réponse es
 
 ## Le kit
 
-Les pages dessinent avec les recettes `Alert`, `Badge`, `Button`, `Field`, `Input`, `NativeSelect`, `Table` et
-`Textarea`, nommées par `phil_email_templates_kit()` d'après le sous-répertoire des composants, et ne leur donnent que
-ce que le kit PHIL UX et le kit Shadcn lisent de la même façon. Le message d'un changement effectué est une région
-dynamique polie, `role="status"`, autour de l'alerte ; un refus est l'alerte elle-même.
+Les pages dessinent avec les recettes `Alert`, `Badge`, `Button`, `Field`, `Input`, `Select`, `Table` et
+`Textarea`, nommées par `phil_email_templates_kit()` d'après le sous-répertoire des composants du kit PHIL UX. Le
+message d'un changement effectué et un refus, ce dernier en `danger`, sont des alertes rendues avec la page : lues
+dans son fil, elles ne prennent aucun rôle dynamique.

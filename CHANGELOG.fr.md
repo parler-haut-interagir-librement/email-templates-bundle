@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de22c20af77e6b97e7ea28cf345009e28e87b977d6356e9e27fa77f8c9699342 -->
+<!-- phil-dev source-sha256=13ca5038ede132f27a0bd51e9ecd23ae843e926e5d665af75485d48afffc7e18 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,35 @@
 Tous les changements notables de `phil/email-templates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-22
+
+### Modifié
+
+- **Rupture.** Les pages dessinent la recette `Select` de `phil/ux-kit-bundle` là où elles dessinaient
+  `NativeSelect`, que le kit y a fondue : installer `select` au lieu de `native-select`. Le contrôle est le même
+  `select`, sous le `data-slot` `select`, ses options sous `select-option`.
+- Les dépendances de développement prennent `phil/audit-bundle` 0.4 et `phil/tenancy-bundle` 0.3, les versions mineures
+  publiées le 2026-12-18, et aucune plus ancienne.
+- L'administration suit les nouveaux `Button` et `Alert` de `phil/ux-kit-bundle` : le bouton de remise à zéro et
+  les refus sont en `danger` ; le message d'un changement effectué est une alerte rendue avec la page, sans région
+  `role="status"` autour.
+- Un test tient la liste des modèles à son nombre de requêtes, trois par élément au plus. Les dépendances de
+  développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
+
+### Retiré
+
+- Le kit Shadcn n'est plus pris en charge ni testé : l'administration est dessinée par les seules recettes de
+  `phil/ux-kit-bundle`. Les dépendances de développement laissent `symfony/ux-toolkit` et `twig/html-extra`.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`. `CVE-2026-156288` touchait les gabarits que ce paquet rend dans un bac à sable : le résultat d'un
+  opérateur, comme `[objet] + []`, affichait un objet dont la politique ne permet pas `__toString()`.
+- Exige `phil/content-bundle` 0.5.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.4-alpha - 2026-12-18
 

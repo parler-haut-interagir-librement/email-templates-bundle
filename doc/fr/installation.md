@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90ce9bd3617be19b4edcc7fc0185ad709eed86ef89384b357fbe2dc2795d3b52 -->
+<!-- phil-dev source-sha256=f1461f5310f47135e9e52c85a062f340edc799f38c4370f393d38ba6965b3bb1 -->
 # Installation
 
 ```sh
@@ -13,7 +13,7 @@ enregistrez le bundle dans `config/bundles.php` :
 Phil\EmailTemplatesBundle\PhilEmailTemplatesBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Twig 3.31 ou une
+Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Twig 3.32.1 ou une
 version plus récente, avec les extensions `dom` et `mbstring`. FrameworkBundle lui fournit le service `clock` ;
 TwigBundle produit le rendu de la mise en page de la maison, que l'application remplace ensuite comme n'importe quel
 gabarit d'un bundle.
@@ -127,13 +127,11 @@ Les pages de l'administration dessinent leurs parties avec des recettes du kit P
 par le Symfony UX Toolkit ; rien n'est produit depuis `vendor/` :
 
 ```sh
-for recipe in alert badge button field input native-select table textarea; do
+for recipe in alert badge button field input select table textarea; do
     php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```
 
-Un site sous Tailwind installe plutôt les mêmes recettes depuis le kit Shadcn du Toolkit, avec `label`, que ses appels à
-`Field:Label` utilisent, et Symfony UX Icons, que son élément de sélection dessine ; les pages ne donnent aux recettes
-que ce que les deux kits lisent de la même façon. On les trouve sous le sous-répertoire des composants de la
+On trouve les recettes sous le sous-répertoire des composants de la
 configuration `ux_toolkit` ; dans un environnement où le Toolkit n'est pas activé, comme l'est souvent la production,
 répétez-le dans `kit_subdirectory`.

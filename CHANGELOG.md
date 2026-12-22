@@ -6,6 +6,34 @@ All notable changes to `phil/email-templates-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.3.0-alpha - 2026-12-22
+
+### Changed
+
+- **Break.** The pages draw the `Select` recipe of `phil/ux-kit-bundle` where they drew `NativeSelect`, which the kit
+  merged into it: install `select` in place of `native-select`. The control is the same `select`, under the `data-slot`
+  `select`, its options under `select-option`.
+- The development requirements take `phil/audit-bundle` 0.4 and `phil/tenancy-bundle` 0.3, the minor versions published
+  on 2026-12-18, and no earlier ones.
+- The administration follows the new `Button` and `Alert` of `phil/ux-kit-bundle`: the reset button and the refusals
+  are in `danger`; the message of a change done is an alert rendered with the page, no longer wrapped in a
+  `role="status"` region.
+- A test holds the list of the templates to its number of queries, three per item at most. The development
+  requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
+
+### Removed
+
+- The Shadcn kit is no longer supported, nor tested: the administration is drawn by the recipes of
+  `phil/ux-kit-bundle` alone. The development requirements drop `symfony/ux-toolkit` and `twig/html-extra`.
+
+### Security
+
+- Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,
+  which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`, `CVE-2026-156285` and
+  `CVE-2026-156286`. `CVE-2026-156288` touched the templates this package renders in a sandbox: the result of an
+  operator, such as `[object] + []`, printed an object whose `__toString()` the policy does not allow.
+- Requires `phil/content-bundle` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.4-alpha - 2026-12-18
 
 ### Changed

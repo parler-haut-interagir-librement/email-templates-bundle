@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d39fe2276633f8c09f3a502278366a482d7c548c2733f3a8ad091a922324147b -->
+<!-- phil-dev source-sha256=f29b7e341fd98bb266155eb1ed3bd7f21bd9abf94a8d7948091dd1ddabcefac9 -->
 # phil/email-templates-bundle
 
 **Des gabarits de courriel que plusieurs sites partagent et que chaque site peut modifier — une confirmation, un billet,
@@ -33,8 +33,8 @@ variante avec les valeurs d'exemple. Le résultat est un `RenderedEmail` — obj
 `Email` prêt à envoyer ; un message, `SendTemplatedEmail`, ne porte que des identifiants et l'envoie par Messenger. Une
 **administration** réservée à un rôle configurable modifie, publie, rétablit, abandonne et met hors ligne les gabarits d'un site, et
 **prévisualise** le brouillon dans chaque variante — aucun segment, chaque segment, tous — dans un `<iframe sandbox>` servi avec une
-politique qui n'exécute aucun script ; ses pages sont dessinées par les recettes du kit PHIL UX ou du kit Shadcn, en
-anglais et en français.
+politique qui n'exécute aucun script ; ses pages sont dessinées par les recettes du kit PHIL UX, en anglais et en
+français.
 
 C'est un bundle Symfony fondé sur Twig, `phil/content-bundle` et l'ORM de Doctrine, `phil/markup`, `phil/url`,
 `phil/email-address` et Symfony Mime.
@@ -58,7 +58,7 @@ conviennent à un *worker* de longue durée.
 | `EmailComposer`, `SendTemplatedEmail` et son *handler* : un `Email` prêt à envoyer, un message qui ne porte que des identifiants | Implémenté et testé |
 | `EmailTemplates`, `TemplateValidator` : enregistrer, publier, rétablir, abandonner, réinitialiser, historique, catalogue d'un site | Implémenté et testé |
 | `ContentTemplateStore`, `EmailTemplateContent`, `EmailTemplateDimension`, `TemplatePayload`, `TemplateKeysCollation`, `InMemoryTemplateStore`, `YamlDefaultTemplates` | Implémenté et testé |
-| `PreviewRenderer`, `SamplePreviews`, `AdminController` et ses pages, PHIL UX et Shadcn | Implémenté et testé |
+| `PreviewRenderer`, `SamplePreviews`, `AdminController` et ses pages, PHIL UX | Implémenté et testé |
 | `TenancySiteScope`, `AuditTemplateChanges` ; les commandes `list`, `check` et `render` ; la recette Flex | Implémenté et testé |
 
 ## Documentation
@@ -114,7 +114,7 @@ $mailer->send($email->to('ada@example.com'));
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Twig 3.31 ou une version plus récente,
+PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente, Twig 3.32.1 ou une version plus récente,
 et `phil/content-bundle` avec DoctrineBundle pour les gabarits qu'écrivent les sites.
 
 ## Contribuer
