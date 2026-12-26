@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5505e6faead3455509f8d3967fc96c07d3fc4f292388c36f9c5d1b1a1ba9bd22 -->
+<!-- phil-dev source-sha256=a3c1ce0402ad6537963ec0051b91e4fb86debe6ff87a7407d120c13d72e1b63e -->
 # Sécurité
 
 Les gabarits sont écrits par des gens à qui l'application confie ses courriels, non son serveur. Le bundle garde ce
@@ -52,3 +52,7 @@ Les valeurs d'exemple des schémas sont fictives : gardez-les ainsi.
 - La mise en page, qui est du code de confiance de l'application, et les extensions Twig qu'elle donne au bac à sable.
 - Les images sous `embeds.directory` : tout ce qui s'y trouve peut être intégré.
 - Le débit et les destinataires de ce qu'elle envoie.
+- La liste des gabarits commerciaux, `commercial.templates` : un gabarit qui n'y est pas part sans dire qui
+  l'envoie.
+- Avec plusieurs sites, l'expéditeur de chacun, `commercial.sites` : un site sans le sien n'envoie aucun courriel
+  commercial.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13ca5038ede132f27a0bd51e9ecd23ae843e926e5d665af75485d48afffc7e18 -->
+<!-- phil-dev source-sha256=70ca994591d6380a7bb86ebc516f51263ae9230b1500634587440612456b2a6f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `phil/email-templates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.0-alpha - 2026-12-26
+
+### Ajouté
+
+- L'identification de l'expéditeur des courriels commerciaux, comme le demande la loi canadienne anti-pourriel :
+  `commercial.templates` les nomme, `commercial.sender` dit qui les envoie pour une application d'un seul site,
+  `commercial.sites` pour chacun de plusieurs sites, avec un nom, une adresse postale et un moyen de contact. La mise en
+  page par défaut les montre ; un site sans le sien n'envoie rien : `render()` lance `SenderNotIdentified`.
+  `commercial.sender` avec plusieurs sites est refusé. Voir [Les courriels commerciaux](doc/fr/rendering.md#les-courriels-commerciaux).
+- Les mises en page reçoivent `sender`, nul pour un courriel qui n'est pas commercial.
+
+### Modifié
+
+- Exige `phil/content-bundle` 0.5.2-alpha ; les versions antérieures ne sont plus acceptées.
+- La recette Flex de cette version est `recipe/0.4`, avec l'expéditeur des courriels commerciaux en commentaire ;
+  `recipe/0.1` reste telle que publiée.
+
+### Sécurité
+
+- La marque d'un composant se reconnaît par une comparaison de son nonce en temps constant.
+- Refuse `phil/audit-bundle` avant la 0.4.2-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
+- Exige `phil/markup` 0.6.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- Refuse `phil/tenancy-bundle` avant la 0.4.0-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-22
 

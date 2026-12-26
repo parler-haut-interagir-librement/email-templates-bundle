@@ -6,6 +6,32 @@ All notable changes to `phil/email-templates-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.0-alpha - 2026-12-26
+
+### Added
+
+- The identification of the sender of commercial emails, as Canada's anti-spam law asks: `commercial.templates` names
+  them, `commercial.sender` says who sends them for an application of one site, `commercial.sites` for each of several,
+  with a name, a mailing address and a contact. The default layout shows them; a site without its own sends nothing:
+  `render()` throws `SenderNotIdentified`. `commercial.sender` with several sites is refused. See
+  [Commercial emails](doc/rendering.md#commercial-emails).
+- The layouts receive `sender`, null for an email that is not commercial.
+
+### Changed
+
+- Requires `phil/content-bundle` 0.5.2-alpha; earlier versions are no longer accepted.
+- The Flex recipe of this version is `recipe/0.4`, with the sender of commercial emails commented; `recipe/0.1` stays as
+  released.
+
+### Security
+
+- The placeholder of a component is recognised by a comparison of its nonce in constant time.
+- Refuses `phil/audit-bundle` before 0.4.2-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+- Requires `phil/markup` 0.6.0-alpha, its latest security release; earlier versions are no longer accepted.
+- Refuses `phil/tenancy-bundle` before 0.4.0-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+
 ## 0.3.0-alpha - 2026-12-22
 
 ### Changed

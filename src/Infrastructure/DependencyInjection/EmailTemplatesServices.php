@@ -9,6 +9,7 @@ use Phil\ContentBundle\Application\ContentManager;
 use Phil\ContentBundle\Application\Persistence\ContentTransaction;
 use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
 use Phil\ContentBundle\Domain\Repository\DimensionContentRepository;
+use Phil\EmailTemplatesBundle\Application\CommercialTemplates;
 use Phil\EmailTemplatesBundle\Application\Contract\DefaultTemplates;
 use Phil\EmailTemplatesBundle\Application\Contract\DeliveryResolver;
 use Phil\EmailTemplatesBundle\Application\Contract\EmailLayout;
@@ -32,6 +33,7 @@ use Phil\EmailTemplatesBundle\Domain\Event\TemplatePublished;
 use Phil\EmailTemplatesBundle\Domain\Event\TemplateReset;
 use Phil\EmailTemplatesBundle\Domain\Event\TemplateSaved;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Locale;
+use Phil\EmailTemplatesBundle\Domain\ValueObject\SenderIdentity;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Site;
 use Phil\EmailTemplatesBundle\Infrastructure\Audit\AuditTemplateChanges;
 use Phil\EmailTemplatesBundle\Infrastructure\Console\CheckTemplatesCommand;
@@ -73,7 +75,7 @@ use Twig\Loader\FilesystemLoader;
 /**
  * The services of the bundle, from its processed configuration.
  *
- * @phpstan-type Config array{store: string, entity_manager: string, clock: string, default_locale: string, site: ?string, site_scope: string, defaults_paths: list<string>, layout: string, brand: array{name: ?string, logo: ?string}, theme: array{light: array<string, string>, dark: array<string, string>, font: string}, embeds: array{directory: ?string, max_bytes: positive-int}, from: ?string, max_html_bytes: positive-int, sandbox: array{filters: list<string>, functions: list<string>, cache: bool}, inline_css: string, admin: array{enabled: bool, role: string, layout: string}, audit: array{enabled: bool, segment: string}, messenger: array{delivery_resolver: ?string}, preview: ?string, kit_subdirectory: ?string}
+ * @phpstan-type Config array{store: string, entity_manager: string, clock: string, default_locale: string, site: ?string, site_scope: string, defaults_paths: list<string>, layout: string, brand: array{name: ?string, logo: ?string}, theme: array{light: array<string, string>, dark: array<string, string>, font: string}, embeds: array{directory: ?string, max_bytes: positive-int}, from: ?string, commercial: array{templates: list<string>, sender?: array{name: string, mailing_address: string, contact: string}, sites: array<string, array{name: string, mailing_address: string, contact: string}>}, max_html_bytes: positive-int, sandbox: array{filters: list<string>, functions: list<string>, cache: bool}, inline_css: string, admin: array{enabled: bool, role: string, layout: string}, audit: array{enabled: bool, segment: string}, messenger: array{delivery_resolver: ?string}, preview: ?string, kit_subdirectory: ?string}
  */
 final readonly class EmailTemplatesServices
 {
@@ -112,6 +114,7 @@ final readonly class EmailTemplatesServices
         $container->register(TemplateResolver::class, TemplateResolver::class)
             ->setArguments([new Reference(TemplateStore::class), new Reference(DefaultTemplates::class), new Definition(Locale::class)->setFactory([Locale::class, 'fromString'])->setArguments([$config['default_locale']])])
             ->setPublic(true);
+        self::commercial($container, $config, $bundles);
         $container->register(EmailRenderer::class, EmailRenderer::class)
             ->setArguments([
                 new Reference(TemplateResolver::class),
@@ -121,6 +124,7 @@ final readonly class EmailTemplatesServices
                 new Reference(SiteScope::class),
                 null === $config['embeds']['directory'] ? null : new Reference(EmbedLoader::class),
                 $config['max_html_bytes'],
+                new Reference(CommercialTemplates::class),
             ])
             ->setPublic(true);
         $container->register(TemplateValidator::class, TemplateValidator::class)->setArguments([new Reference(TemplateEngine::class), new Reference(EmailRenderer::class)])->setPublic(true);
@@ -191,11 +195,44 @@ final readonly class EmailTemplatesServices
      * @param Config       $config
      * @param list<string> $bundles
      */
+    private static function commercial(ContainerBuilder $container, array $config, array $bundles): void
+    {
+        $commercial = $config['commercial'];
+
+        if (isset($commercial['sender'])) {
+            if ([] !== $commercial['sites'] || self::isTenanted($config, $bundles)) {
+                throw new InvalidConfigurationException('"phil_email_templates.commercial.sender" says who sends for an application of one site only: with several sites, or a site per tenant, name the sender of each in "commercial.sites".');
+            }
+
+            $commercial['sites'] = [$config['site'] ?? '' => $commercial['sender']];
+        }
+
+        $container->register(CommercialTemplates::class, CommercialTemplates::class)->setArguments([
+            $commercial['templates'],
+            array_map(static fn (array $identity): Definition => new Definition(SenderIdentity::class, [$identity['name'], $identity['mailing_address'], $identity['contact']]), $commercial['sites']),
+        ]);
+    }
+
+    /**
+     * @param Config       $config
+     * @param list<string> $bundles
+     */
+    private static function isTenanted(array $config, array $bundles): bool
+    {
+        return match ($config['site_scope']) {
+            'tenancy' => true,
+            'auto' => null === $config['site'] && class_exists(TenantContext::class) && \in_array('PhilTenancyBundle', $bundles, true),
+            default => false,
+        };
+    }
+
+    /**
+     * @param Config       $config
+     * @param list<string> $bundles
+     */
     private static function scope(ContainerBuilder $container, array $config, array $bundles): void
     {
-        $tenancy = class_exists(TenantContext::class) && \in_array('PhilTenancyBundle', $bundles, true);
-
-        if ('tenancy' === $config['site_scope'] || ('auto' === $config['site_scope'] && $tenancy && null === $config['site'])) {
+        if (self::isTenanted($config, $bundles)) {
             $container->register(TenancySiteScope::class, TenancySiteScope::class)->setArguments([new Reference(TenantContext::class)]);
             $container->setAlias(SiteScope::class, TenancySiteScope::class)->setPublic(true);
 
