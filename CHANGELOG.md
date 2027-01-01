@@ -6,6 +6,53 @@ All notable changes to `phil/email-templates-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.5.0-alpha - 2027-01-01
+
+### Added
+
+- `locale_fallbacks`: the locales tried after the one asked for and its language, before the default locale, so that an
+  email missing in `fr` goes out in `fr_CA` rather than in English. See
+  [Which template is sent](doc/sites-and-versions.md#which-template-is-sent).
+- `allow_localhost`, off by default: a `url` variable and the address of a button may name `localhost` or a name under
+  `.localhost`, for development and tests. `VariableSchema::validate()` takes it, last and optional.
+
+### Changed
+
+- The development requirements accept `phil/tenancy-bundle` 0.5, the minor version its main branch opens, as well as
+  0.4.
+- The development requirements accept `phil/audit-bundle` 0.5, the minor version its main branch opens, as well as
+  0.4.
+
+### Fixed
+
+- A page opened on a draft whose changes were abandoned since no longer saves over the next draft: abandoning the
+  changes gives the draft a revision never used, where it took back that of the published version, in the content store
+  as in the in-memory one. A `TemplateStore` of the application does the same.
+- A save, and abandoning the changes, compare the revision the database holds once the root is locked, not the one read
+  earlier in the request: two saves at once over the same revision no longer both pass on MySQL.
+- An `Email` that already holds the images of a template rendered before is refused by `EmailComposer`, with
+  `RenderingFailed`, instead of being sent with the images of both.
+- A table cell marked `hidden` or `data-text="skip"` is left out of the plain-text part, as any other element: its text
+  came out.
+- The plain-text part keeps the blank lines of a `pre` block, and the indent of its first line at the start of an email:
+  several blank lines became one.
+- An email that `SendTemplatedEmail` asks for and the `DeliveryResolver` finds nothing for leaves a `notice` in the log,
+  with its template and its reference: it was dropped without a word, even when the worker was only faster than the
+  transaction.
+
+### Security
+
+- **Break.** In a Markdown body, a value is escaped as Markdown as well as HTML: a name given by a visitor could add a
+  link or an image to an email. A template that wrote `<{{ url }}>`, or Markdown in a variable or an expression, writes
+  it in its source instead: see [Markdown](doc/sandbox.md#markdown).
+- **Break.** From a site, the templates every site shares ask `admin.shared_role`, in addition to `admin.role`: the
+  administrator of one site could change the emails of all the others. Without it, nobody opens them there; name a role
+  to keep them. An application of one site, without `site` nor tenant, changes nothing.
+- A template can no longer exhaust the memory of the server with `format`, `split`, `replace`, `join`, `number_format`
+  or a text doubled again and again: what a source computes is bounded while it renders, and no longer measured once it
+  is done. See [the limits](doc/sandbox.md#the-limits).
+- Requires `phil/content-bundle` 0.7.0-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.4.1-alpha - 2026-12-29
 
 ### Security

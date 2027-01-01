@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76614114d125cebd9b78fb8c62b509ba6522f9ecab0b31de5a7b979511bfd16e -->
+<!-- phil-dev source-sha256=106c282a5942bdbeab9aff5e2408fbed39d0cc13a24ddec78995cb8e4fd0ec24 -->
 # Sites, brouillons et versions
 
 ## Les sites et la portée partagée
@@ -31,9 +31,11 @@ l'historique.
 | `Pending` (`draft`) | publié, avec des changements que le site n'envoie pas encore |
 | `Published` (`published`) | le site envoie exactement ce brouillon |
 
-`TemplateDraft` contient la définition, la version à laquelle il appartient, sa **révision** — le nombre de fois qu'il a
-été enregistré —, son état, le moment et l'auteur du dernier enregistrement, et `liveVersion`, la version que le site
-envoie, `null` tant qu'il n'y en a pas. `TemplateVersion` contient une version publiée : sa définition, son numéro, le
+`TemplateDraft` contient la définition, la version à laquelle il appartient, sa **révision**, son état, le
+moment et l'auteur du dernier enregistrement, et `liveVersion`, la version que le site envoie, `null` tant qu'il n'y en
+a pas. La révision augmente de un chaque fois que le brouillon est enregistré ou que ses changements sont abandonnés, et
+ne recule jamais : une page ouverte sur un brouillon abandonné ne peut pas enregistrer par-dessus le suivant. Un
+`TemplateStore` de l'application tient aussi cette promesse. `TemplateVersion` contient une version publiée : sa définition, son numéro, le
 moment et l'auteur de son enregistrement, et `publishedAt`.
 
 ## Quel gabarit est envoyé
@@ -44,6 +46,26 @@ Ainsi, `fr_CA` publié dans la portée partagée l'emporte sur `fr` publié par 
 pour `fr_CA` quand rien n'est publié pour `fr_CA`. Un brouillon n'est jamais envoyé : tant qu'il n'est pas publié, c'est
 l'étape suivante de la chaîne qui répond. Une version demandée par son numéro est celle que le site — ou la portée
 partagée — a publiée exactement dans cette locale.
+
+`locale_fallbacks` ajoute des locales entre la langue et la locale par défaut, pour une locale ou pour toutes celles
+d'une langue ; la clé de la locale exacte l'emporte sur celle de sa langue. Chacune est essayée telle quelle, sans sa
+langue :
+
+```yaml
+# config/packages/phil_email_templates.yaml
+phil_email_templates:
+    default_locale: fr_CA
+    locale_fallbacks:
+        fr: [fr_CA, en_CA]
+        en: [en_CA]
+```
+
+| Demandée | Essayées tour à tour |
+|---|---|
+| `fr` | `fr`, `fr_CA`, `en_CA` |
+| `fr_BE` | `fr_BE`, `fr`, `fr_CA`, `en_CA` |
+| `en` | `en`, `en_CA`, `fr_CA`, `fr` |
+| `es` | `es`, `fr_CA`, `fr` |
 
 ## Gérer les gabarits
 
@@ -105,7 +127,7 @@ Avec le magasin par défaut, `content`, les gabarits sont des contenus de `phil/
 Les écritures passent par `ContentManager` : `edit()` enregistre le brouillon et crée une fourche d'une version publiée,
 `publish()`, `unpublish()` et `removeDraft()` publient, mettent hors ligne et abandonnent les changements, chacun dans
 une transaction de `ContentTransaction`, avec le flux de travail de `phil/content-bundle`, ses gardes et ses événements.
-Un enregistrement verrouille la racine du gabarit, si bien que deux enregistrements à partir de la même révision ne
+Un enregistrement et un abandon verrouillent la racine du gabarit, si bien que deux enregistrements à partir de la même révision ne
 peuvent passer tous deux la vérification ; deux premiers enregistrements d'un même gabarit à la fois créent la même
 racine, et la clé unique refuse le second comme un `VersionConflict`.
 

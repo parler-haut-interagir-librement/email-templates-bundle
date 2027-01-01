@@ -31,13 +31,14 @@
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/content-bundle": "^0.6@dev",
+        "phil/content-bundle": "^0.7@dev",
         "phil/email-address": "^0.1.1@dev",
         "phil/locale-dimensions": "^0.1@dev",
         "phil/markup": "^0.6@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
@@ -51,12 +52,11 @@
         "ext-gd": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/audit-bundle": "^0.4.2@dev",
+        "phil/audit-bundle": "^0.4.2@dev || ^0.5@dev",
         "phil/dev-tools": "^0.9@alpha",
-        "phil/tenancy-bundle": "^0.4@dev",
+        "phil/tenancy-bundle": "^0.4@dev || ^0.5@dev",
         "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
-        "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",
         "symfony/console": "^8.2",
         "symfony/css-selector": "^8.2",
@@ -112,7 +112,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

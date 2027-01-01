@@ -28,9 +28,9 @@ use Twig\Source;
 /**
  * Renders the sources of a template with a Twig environment of its own, sandboxed in strict mode by `SandboxRules`: the
  * application's own Twig, its globals, its extensions and its templates are out of reach. Variables are strict — a
- * name the context lacks is an error —, a body is escaped as HTML, a subject, a preheader and a plain-text part are
- * not escaped and are rendered as text. A Markdown body is turned into HTML once its variables are in, its components
- * kept aside meanwhile.
+ * name the context lacks is an error —, a body is escaped as HTML, and as Markdown too when it is written in it, a
+ * subject, a preheader and a plain-text part are not escaped and are rendered as text. A Markdown body is turned into
+ * HTML once its variables are in, its components kept aside meanwhile. `RenderBudget` bounds what each source spends.
  *
  * The compiled templates are cached under `cacheDirectory` when one is given, named by the hash of their source. The
  * environment holds nothing of a render; `reset()` builds it again, between two requests of a worker.
@@ -51,11 +51,12 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
     private ?LimitsVisitor $limits = null;
 
     /**
-     * @param iterable<ExtensionInterface> $extensions extensions the application gives the sandbox, whose filters and
-     *                                                 functions are allowed when listed in `$filters` and `$functions`
+     * @param iterable<ExtensionInterface> $extensions     extensions the application gives the sandbox, whose filters and
+     *                                                     functions are allowed when listed in `$filters` and `$functions`
      * @param list<string>                 $filters
      * @param list<string>                 $functions
-     * @param int<1, max>                  $maxBytes   the largest body rendered, in bytes
+     * @param int<1, max>                  $maxBytes       the largest body rendered, in bytes
+     * @param bool                         $allowLocalhost whether the address of a component may name `localhost`
      */
     public function __construct(
         private readonly Theme $theme,
@@ -65,6 +66,7 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
         private readonly array $filters = [],
         private readonly array $functions = [],
         private readonly int $maxBytes = 524_288,
+        private readonly bool $allowLocalhost = false,
     ) {
     }
 
@@ -82,7 +84,7 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
         $html = $this->source('body', $definition->body, true, $markdown ? RenderMode::Markdown : RenderMode::Html, $stash, $values);
 
         if ($markdown) {
-            $html = $stash->restore($this->markdown?->toHtml($html) ?? $html);
+            $html = $stash->markdown($html);
         }
 
         $text = null === $definition->text ? null : trim($this->source('text', $definition->text, false, RenderMode::Text, $stash, $values))."\n";
@@ -142,7 +144,7 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
             return '';
         }
 
-        $this->environment();
+        $this->environment()->getExtension(RenderBudget::class)->start();
         $sandbox = $this->sandbox ?? throw RenderingFailed::because('The sandbox is not built.');
         $stash->mode = $mode;
 
@@ -175,9 +177,12 @@ final class SandboxedEngine implements TemplateEngine, ResetInterface
             'debug' => false,
         ]);
         $theme = $this->theme;
+        $allowLocalhost = $this->allowLocalhost;
         $environment->addExtension(new AttributeExtension(EmailComponents::class));
-        $environment->addRuntimeLoader(new FactoryRuntimeLoader([EmailComponents::class => static fn (): EmailComponents => new EmailComponents($theme)]));
+        $environment->addRuntimeLoader(new FactoryRuntimeLoader([EmailComponents::class => static fn (): EmailComponents => new EmailComponents($theme, $allowLocalhost)]));
         $environment->addNodeVisitor($this->limits);
+        $environment->addExtension(RenderBudget::forBodiesOf($this->maxBytes));
+        $environment->addExtension(new MarkdownEscaper());
 
         if (class_exists(IntlExtension::class)) {
             $environment->addExtension(new IntlExtension());

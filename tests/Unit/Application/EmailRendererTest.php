@@ -17,12 +17,15 @@ use Phil\EmailTemplatesBundle\Application\ResolvedTemplate;
 use Phil\EmailTemplatesBundle\Domain\Exception\InvalidVariables;
 use Phil\EmailTemplatesBundle\Domain\Exception\RenderingFailed;
 use Phil\EmailTemplatesBundle\Domain\Exception\UnknownTemplate;
+use Phil\EmailTemplatesBundle\Domain\Schema\VariableSchema;
 use Phil\EmailTemplatesBundle\Domain\Status\TemplateOrigin;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Locale;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Site;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateDefinition;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateKey;
+use Phil\EmailTemplatesBundle\Infrastructure\Twig\CssInlinerStyles;
 use Phil\EmailTemplatesBundle\Infrastructure\Twig\NoStyleInliner;
+use Phil\EmailTemplatesBundle\Infrastructure\Twig\SandboxedEngine;
 use Phil\EmailTemplatesBundle\Tests\Fixtures\Stage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -92,6 +95,27 @@ final class EmailRendererTest extends TestCase
 
         self::assertSame('Plain 7', $email->subject);
         self::assertSame("Code: 7\n", $email->text);
+    }
+
+    public function testAnEmailOfDevelopmentLinksToLocalhostWhenItIsAllowed(): void
+    {
+        $stage = new Stage();
+        $stage->publish('plain', 'en', TemplateDefinition::create('s', "{{ button('Open', link) }}", schema: VariableSchema::fromArray(['link' => ['type' => 'url', 'required' => true]])));
+
+        $values = ['link' => 'http://shop.localhost:8080/a'];
+        $renderer = new EmailRenderer($stage->resolver, new SandboxedEngine($stage->theme, allowLocalhost: true), Stage::layout($stage->theme), new CssInlinerStyles(), new FixedSiteScope(Site::fromString('main')), allowLocalhost: true);
+
+        self::assertStringContainsString('href="http://shop.localhost:8080/a"', $renderer->render('plain', $values)->html);
+
+        try {
+            new EmailRenderer($stage->resolver, new SandboxedEngine($stage->theme), Stage::layout($stage->theme), new CssInlinerStyles(), new FixedSiteScope(Site::fromString('main')), allowLocalhost: true)->render('plain', $values);
+            self::fail('The engine refuses the address of the button.');
+        } catch (RenderingFailed $renderingFailed) {
+            self::assertStringContainsString('An address is an absolute http or https address.', $renderingFailed->getMessage());
+        }
+
+        $this->expectException(InvalidVariables::class);
+        $stage->renderer->render('plain', $values);
     }
 
     public function testTheValuesAreCheckedAgainstTheSchema(): void
@@ -179,6 +203,26 @@ final class EmailRendererTest extends TestCase
         self::assertSame('<p>x</p>', new RenderedEmail(TemplateKey::fromString('t'), Site::shared(), Locale::fromString('en'), null, TemplateOrigin::Default, 's', 'p', '<p>x</p>', 't')->htmlForBrowser());
         self::assertFalse(new RenderedEmail(TemplateKey::fromString('t'), Site::shared(), Locale::fromString('en'), null, TemplateOrigin::Default, 's', 'p', str_repeat('a', RenderedEmail::GMAIL_CLIP_BYTES), 't')->isClippedByGmail());
         self::assertTrue(new RenderedEmail(TemplateKey::fromString('t'), Site::shared(), Locale::fromString('en'), null, TemplateOrigin::Default, 's', 'p', str_repeat('a', RenderedEmail::GMAIL_CLIP_BYTES + 1), 't')->isClippedByGmail());
+    }
+
+    public function testAnEmailThatHoldsTheImagesOfAnotherRenderingIsRefused(): void
+    {
+        $composer = new EmailComposer($this->stage->renderer);
+        $own = new DataPart('own', 'own.png', 'image/png')->asInline();
+        $email = $composer->compose('welcome', ['name' => 'Ada'], email: new Email()->addPart($own));
+
+        self::assertCount(2, $email->getAttachments());
+        self::assertSame($own, $email->getAttachments()[0]);
+
+        try {
+            $composer->compose('plain', email: clone $email);
+            self::fail('The images of the first rendering would be sent with the second one.');
+        } catch (RenderingFailed $renderingFailed) {
+            self::assertSame('The Email given holds the images of a template rendered before, which it would send again: give a new Email to each rendering.', $renderingFailed->getMessage());
+        }
+
+        $this->expectException(RenderingFailed::class);
+        $composer->compose('welcome', ['name' => 'Bob'], email: $email);
     }
 
     public function testAComposedEmailIsReadyToSend(): void

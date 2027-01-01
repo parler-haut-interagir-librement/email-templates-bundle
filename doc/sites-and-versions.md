@@ -28,8 +28,10 @@ published versions are the history.
 | `Pending` (`draft`) | published, with changes the site does not send yet |
 | `Published` (`published`) | the site sends exactly this draft |
 
-`TemplateDraft` holds the definition, the version it belongs to, its **revision** — how many times it was saved —, its
-state, when and by whom it was saved last, and `liveVersion`, the version the site sends, `null` while none is.
+`TemplateDraft` holds the definition, the version it belongs to, its **revision**, its state, when and by whom
+it was saved last, and `liveVersion`, the version the site sends, `null` while none is. The revision goes up by one each
+time the draft is saved or its changes abandoned, and never goes back: a page opened on an abandoned draft cannot save
+over the next one. A `TemplateStore` of the application keeps that promise too.
 `TemplateVersion` holds a published version: its definition, its number, when and by whom it was saved, and
 `publishedAt`.
 
@@ -40,6 +42,25 @@ version the site published, then the one the shared scope published, then the de
 shared scope wins over `fr` published by the site, and a site that published `fr` sends it for `fr_CA` when nothing is
 published for `fr_CA`. A draft is never sent: until it is published, the next step of the chain answers. A version asked
 for by number is one the site — or the shared scope — published in exactly that locale.
+
+`locale_fallbacks` adds locales between the language and the default locale, for a locale or for every locale of a
+language; the key of the exact locale wins over that of its language. Each is tried as written, without its language:
+
+```yaml
+# config/packages/phil_email_templates.yaml
+phil_email_templates:
+    default_locale: fr_CA
+    locale_fallbacks:
+        fr: [fr_CA, en_CA]
+        en: [en_CA]
+```
+
+| Asked for | Tried in turn |
+|---|---|
+| `fr` | `fr`, `fr_CA`, `en_CA` |
+| `fr_BE` | `fr_BE`, `fr`, `fr_CA`, `en_CA` |
+| `en` | `en`, `en_CA`, `fr_CA`, `fr` |
+| `es` | `es`, `fr_CA`, `fr` |
 
 ## Keeping the templates
 
@@ -99,7 +120,7 @@ With the default store, `content`, the templates are contents of `phil/content-b
 
 Writes go through `ContentManager`: `edit()` saves the draft and forks a published version, `publish()`,
 `unpublish()` and `removeDraft()` publish, take offline and abandon the changes, each in a transaction of
-`ContentTransaction`, with the workflow of `phil/content-bundle`, its guards and its events. A save locks the root of the
+`ContentTransaction`, with the workflow of `phil/content-bundle`, its guards and its events. A save and an abandon lock the root of the
 template, so that two saves over the same revision cannot both pass the check; two first saves of one template at once
 create the same root, and the unique key refuses the second as a `VersionConflict`.
 

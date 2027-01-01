@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7879413f8de062eb5b57ce144848143a911545e60c67e6143b923bb5230b31bf -->
+<!-- phil-dev source-sha256=88542fa4540b0bf3300d1c2828d5b80b3210336cf8d220aa99d8c5d07cd43b27 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,58 @@
 Tous les changements notables de `phil/email-templates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.5.0-alpha - 2027-01-01
+
+### Ajouté
+
+- `locale_fallbacks` : les locales essayées après celle qui est demandée et sa langue, avant la locale par défaut, pour
+  qu'un courriel qui manque en `fr` parte en `fr_CA` plutôt qu'en anglais. Voir
+  [Quel gabarit est envoyé](doc/fr/sites-and-versions.md#quel-gabarit-est-envoyé).
+- `allow_localhost`, éteint par défaut : une variable `url` et l'adresse d'un bouton peuvent nommer `localhost` ou un
+  nom sous `.localhost`, pour le développement et les tests. `VariableSchema::validate()` le prend, en dernier et
+  facultatif.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/tenancy-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
+- Les dépendances de développement acceptent `phil/audit-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
+
+### Corrigé
+
+- Une page ouverte sur un brouillon dont les changements ont été abandonnés depuis n'enregistre plus par-dessus le
+  brouillon suivant : abandonner les changements donne au brouillon une révision jamais employée, alors qu'il reprenait
+  celle de la version publiée, dans le magasin de contenus comme dans celui en mémoire. Un `TemplateStore` de
+  l'application fait de même.
+- Un enregistrement et un abandon des changements comparent la révision que la base contient une fois la racine
+  verrouillée, et non celle lue plus tôt dans la requête : deux enregistrements simultanés à partir de la même révision
+  ne passent plus tous les deux sur MySQL.
+- Un `Email` qui contient déjà les images d'un gabarit rendu auparavant est refusé par `EmailComposer`, avec
+  `RenderingFailed`, au lieu d'être envoyé avec les images des deux.
+- Une cellule de tableau marquée `hidden` ou `data-text="skip"` est omise de la partie en texte brut, comme tout autre
+  élément : son texte ressortait.
+- La partie en texte brut garde les lignes vides d'un bloc `pre`, et le retrait de sa première ligne au début d'un
+  courriel : plusieurs lignes vides n'en faisaient plus qu'une.
+- Un courriel demandé par `SendTemplatedEmail`, pour lequel le `DeliveryResolver` ne trouve rien, laisse une entrée de
+  niveau `notice` au journal, avec son gabarit et sa référence : il était abandonné sans un mot, même quand le worker
+  était seulement plus rapide que la transaction.
+
+### Sécurité
+
+- **Rupture.** Dans un corps en Markdown, une valeur est échappée comme du Markdown en plus du HTML : un nom donné par
+  un visiteur pouvait ajouter un lien ou une image à un courriel. Un gabarit qui écrivait `<{{ url }}>`, ou du Markdown
+  dans une variable ou une expression, l'écrit plutôt dans sa source : voir [Markdown](doc/fr/sandbox.md#markdown).
+- **Rupture.** Depuis un site, les gabarits que tous les sites partagent demandent `admin.shared_role`, en plus de
+  `admin.role` : l'administrateur d'un seul site pouvait changer les courriels de tous les autres. Sans lui, personne ne
+  les ouvre de là ; nommer un rôle pour les garder. Rien ne change pour une application d'un seul site, sans `site` ni
+  locataire.
+- Un gabarit ne peut plus épuiser la mémoire du serveur avec `format`, `split`, `replace`, `join`, `number_format` ou un
+  texte doublé encore et encore : ce qu'une source calcule est borné pendant le rendu, et non plus mesuré une fois
+  celui-ci fini. Voir [les limites](doc/fr/sandbox.md#les-limites).
+- Exige `phil/content-bundle` 0.7.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.4.1-alpha - 2026-12-29
 
